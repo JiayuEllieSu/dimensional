@@ -1,2 +1,30 @@
 # dimensional
-A symbolic dimensional analysis toolkit for deriving scaling laws, computing Buckingham Pi groups, verifying physical equations, and nondimensionalizing differential equations.
+
+A symbolic dimensional analysis toolkit for physics, engineering, and applied mathematics.
+
+`dimensional` aims to automate the process of extracting mathematical structure from physical quantities through exact linear algebra, symbolic computation, and integer optimization.
+
+The project explores how dimensional constraints can be used to derive scaling laws, reduce the number of independent physical parameters, and identify physically meaningful dimensionless quantities.
+
+## Motivation
+
+Dimensional analysis is a fundamental tool in theoretical and experimental physics. It allows us to investigate physical systems even when their governing equations are unknown or difficult to solve.
+
+The Buckingham Pi theorem provides a systematic method for constructing dimensionless quantities. However, the resulting groups are generally nonunique, and a conventional null-space basis may produce expressions that are unnecessarily complicated or difficult to interpret.
+
+This project investigates computational methods for systematically identifying simpler and more interpretable dimensionless representations of physical systems.
+
+## Applications
+
+- Fluid mechanics and hydrodynamic similarity
+- Classical and continuum mechanics
+- Heat and mass transfer
+- Wave propagation
+- Turbulence and characteristic scales
+- Electromagnetism
+- Astrophysics
+- Experimental design and physical modeling
+
+## Project Status
+
+This project is currently in the design and development stage. 
