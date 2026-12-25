@@ -1,62 +1,54 @@
 # dimensional
 
-A symbolic dimensional analysis toolkit for physics, engineering, and applied mathematics.
+A Python toolkit for dimensional analysis. [`Dimension`](dimensional/dimensions.py) tracks powers of the seven SI base dimensions using exact fractions.
 
-`dimensional` aims to automate the process of extracting mathematical structure from physical quantities through exact linear algebra, symbolic computation, and integer optimization.
+## Quick start
 
-The project explores how dimensional constraints can be used to derive scaling laws, reduce the number of independent physical parameters, and identify physically meaningful dimensionless quantities.
+Clone the repo and start Python in its root directory. No dependencies beyond the standard library.
 
-## Motivation
+```sh
+git clone https://github.com/JiayuEllieSu/dimensional.git
+cd dimensional
+python3
+```
 
-Dimensional analysis is a fundamental tool in theoretical and experimental physics. It allows us to investigate physical systems even when their governing equations are unknown or difficult to solve.
+Check whether the Reynolds and Froude numbers are dimensionless. The variables represent physical dimensions, so you can check the formulas without entering any measurements.
 
-The Buckingham Pi theorem provides a systematic method for constructing dimensionless quantities. However, the resulting groups are generally nonunique, and a conventional null-space basis may produce expressions that are unnecessarily complicated or difficult to interpret.
+```python
+from fractions import Fraction
+from dimensional.dimensions import Dimension
 
-This project investigates computational methods for systematically identifying simpler and more interpretable dimensionless representations of physical systems.
+length = Dimension(L=1)
+time = Dimension(T=1)
 
-## Planned Features
+speed = length / time
+nu = length**2 / time  # kinematic viscosity
+g = length / time**2   # gravitational acceleration
 
-- Find a basis of independent dimensionless groups with as few nonzero exponents as possible.
-- Use integer optimization to minimize the sum of the absolute values of the exponents.
-- Rank candidate groups by how easily they can be interpreted in the physical system under study.
-- Automatically derive scaling laws when dimensional constraints determine the exponents uniquely.
-- Recognize standard dimensionless numbers such as the Reynolds, Froude, and Prandtl numbers.
+re = speed * length / nu
+fr = speed / (g * length)**Fraction(1, 2)
 
-### ScaleCheck
+print(re.is_dimensionless())  # True
+print(fr.is_dimensionless())  # True
+print((speed / g).is_dimensionless())  # False (time)
+```
 
-ScaleCheck is a planned module for testing whether a scale model can reproduce the physical conditions of a full-size system. Given a scale ratio, fixed experimental conditions, and a set of dimensionless numbers to match, it will solve for the remaining parameters.
+Use `Fraction(1, 3)` for an exact cube root. Writing `1/3` gives Python a rounded float.
 
-For example, how fast should a 1:100 ship model move through the same water under the same gravity? Let $L$ be hull length, $V$ speed, $\nu$ kinematic viscosity, and $g$ gravitational acceleration.
+## How fast should a model ship go?
 
-| Similarity condition | Required model speed |
-| --- | --- |
-| Match the Reynolds number $Re = VL/\nu$ | 100 times the full-size ship's speed |
-| Match the Froude number $Fr = V/\sqrt{gL}$ | 0.1 times the full-size ship's speed |
+For a 1:100 model in the same water under the same gravity, the answer depends on which effects you want to reproduce.
 
-No single speed satisfies both conditions. Matching the Froude number would leave the model's Reynolds number at just 1/1,000 of the full-size value.
+| Match | Physical effects | Model speed relative to the ship |
+| --- | --- | --- |
+| Reynolds number $Re = VL/\nu$ | Inertia and viscosity | $100\times$ |
+| Froude number $Fr = V/\sqrt{gL}$ | Inertia and gravity | $0.1\times$ |
 
-When exact similarity is impossible, ScaleCheck will identify the conflicting constraints, suggest which parameters to vary, and estimate the closest achievable match given the user's priorities and experimental limits.
-
-## Applications
-
-- Fluid mechanics and hydrodynamic similarity
-- Classical and continuum mechanics
-- Heat and mass transfer
-- Wave propagation
-- Turbulence and characteristic scales
-- Electromagnetism
-- Astrophysics
-- Experimental design and physical modeling
-
-## Project Status
-
-The project is in early development.
+At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/1000$ of the ship’s. Speed alone can’t match both.
 
 ## Roadmap
 
-- [x] Implement basic dimensional arithmetic with rational exponents.
-- [ ] Construct dimensional matrices and compute Buckingham Pi groups.
-- [ ] Find sparse bases using integer optimization.
-- [ ] Recognize standard dimensionless numbers.
-- [ ] Solve scale-model similarity constraints with ScaleCheck.
-- [ ] Diagnose conflicts and optimize experimental designs under practical limits.
+- **Buckingham π** · Compute independent dimensionless groups from a dimensional matrix.
+- **Simpler groups** · Use integer optimization to favor fewer variables and smaller exponents. Recognize standard groups such as Reynolds, Froude, and Prandtl.
+- **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
+- **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
