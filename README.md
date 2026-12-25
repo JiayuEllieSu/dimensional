@@ -51,6 +51,20 @@ Each dictionary gives the powers in one product. Here they give $VL/\nu = Re$ an
 
 `dimensional_matrix(quantities)` returns seven SI dimension rows and one column per quantity. For $n$ quantities and matrix rank $r$, exact row reduction gives $n-r$ independent groups. Input order can change the basis.
 
+## Sparse bases
+
+With two diffusivities, the default basis repeats length and time in both groups. Use `sparse=True` to expose their ratio directly.
+
+```python
+transport = {"L": length, "T": time, "nu": nu, "alpha": length**2 / time}
+print(buckingham_pi(transport, sparse=True))
+# [{'nu': 1, 'alpha': -1}, {'L': 2, 'T': -1, 'nu': -1}]
+```
+
+The first group is the Prandtl number $\nu/\alpha$ when $\alpha$ is thermal diffusivity. The two groups now use five variable occurrences instead of six.
+
+The solver minimizes the total number of nonzero exponents, then the sum of their absolute values for primitive integer groups. It checks minimal dependencies in increasing size and keeps independent ones. Input order breaks remaining ties. This exact search can be slow for many quantities, so the default still uses row reduction alone.
+
 Run the tests with `python3 -m unittest discover`.
 
 ## How fast should a model ship go?
@@ -66,6 +80,6 @@ At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/
 
 ## Roadmap
 
-- **Simpler groups** · Use integer optimization to favor fewer variables and smaller exponents. Recognize standard groups such as Reynolds, Froude, and Prandtl.
+- **Group recognition** · Recognize standard groups such as Reynolds, Froude, and Prandtl.
 - **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
 - **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
