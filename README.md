@@ -49,7 +49,7 @@ print(buckingham_pi(quantities))
 
 Each dictionary gives the powers in one product. Here they give $VL/\nu = Re$ and $V^2/(Lg) = Fr^2$. The solver clears fractions to keep exponents integral, so it returns $Fr^2$ instead of $Fr$.
 
-`dimensional_matrix(quantities)` returns seven SI dimension rows and one column per quantity. For $n$ quantities and matrix rank $r$, exact row reduction gives $n-r$ independent groups. Input order can change the basis.
+`dimensional_matrix(quantities)` returns seven SI dimension rows and one column per quantity. For $n$ quantities and matrix rank $r$, exact row reduction gives $n-r$ independent groups.[^buckingham] Input order can change the basis.
 
 ## Sparse bases
 
@@ -63,7 +63,7 @@ print(buckingham_pi(transport, sparse=True))
 
 The first group is the Prandtl number $\nu/\alpha$ when $\alpha$ is thermal diffusivity. The two groups now use five variable occurrences instead of six.
 
-The solver minimizes the total number of nonzero exponents, then the sum of their absolute values for primitive integer groups. It checks minimal dependencies in increasing size and keeps independent ones. Input order breaks remaining ties. This exact search can be slow for many quantities, so the default still uses row reduction alone.
+The solver minimizes the total number of nonzero exponents, then the sum of their absolute values for primitive integer groups. It checks minimal dependencies in increasing size and keeps independent ones.[^sparse] Input order breaks remaining ties. This exact search can be slow for many quantities, so the default still uses row reduction alone.
 
 ## Recognizing groups
 
@@ -80,7 +80,7 @@ for group in buckingham_pi(quantities):
 # Froude Fr 2
 ```
 
-The same function works with sparse bases. It recognizes exact powers and reciprocals of Reynolds (`V L / nu` or `rho V L / mu`), Froude (`V / sqrt(g L)`) and Prandtl (`nu / alpha`). Unknown products return `None`.
+The same function works with sparse bases. It recognizes exact powers and reciprocals of Reynolds (`V L / nu` or `rho V L / mu`), Froude (`V / sqrt(g L)`) and Prandtl (`nu / alpha`).[^white] Unknown products return `None`.
 
 Names supply physical meaning because dimensions alone cannot distinguish viscosity from thermal diffusivity. The matcher checks each dimension and assumes these conventions.
 
@@ -107,9 +107,13 @@ For a 1:100 model in the same water under the same gravity, the answer depends o
 | Reynolds number $Re = VL/\nu$ | Inertia and viscosity | $100\times$ |
 | Froude number $Fr = V/\sqrt{gL}$ | Inertia and gravity | $0.1\times$ |
 
-At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/1000$ of the ship’s. Speed alone can’t match both.
+At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/1000$ of the ship’s. Speed alone can’t match both.[^white]
 
 ## Roadmap
 
 - **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
 - **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
+
+[^white]: Frank M. White, [*Fluid Mechanics*](https://books.google.com/books?vid=ISBN9780072938449), 6th ed. (McGraw-Hill, 2008), ch. 5, “Dimensional Analysis and Similarity.” See the discussion of dimensionless groups and the limits of model testing.
+[^buckingham]: Edgar Buckingham, [“On Physically Similar Systems; Illustrations of the Use of Dimensional Equations”](https://doi.org/10.1103/PhysRev.4.345), *Physical Review* **4** (1914), 345–376.
+[^sparse]: Thomas F. Coleman and Alex Pothen, [“The Null Space Problem I. Complexity”](https://doi.org/10.1137/0607059), *SIAM Journal on Algebraic and Discrete Methods* **7** (1986), 527–537. The paper establishes the greedy selection rule for sparsity. Dimensional uses exponent size to break ties.
