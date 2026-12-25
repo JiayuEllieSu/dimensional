@@ -35,6 +35,24 @@ print((speed / g).is_dimensionless())  # False (time)
 
 Use `Fraction(1, 3)` for an exact cube root. Writing `1/3` gives Python a rounded float.
 
+## Buckingham π
+
+Give each quantity a name and a dimension. Using the variables above, find the independent dimensionless products for a ship.
+
+```python
+from dimensional import buckingham_pi, dimensional_matrix
+
+quantities = {"V": speed, "L": length, "nu": nu, "g": g}
+print(buckingham_pi(quantities))
+# [{'V': 1, 'L': 1, 'nu': -1}, {'V': 2, 'L': -1, 'g': -1}]
+```
+
+Each dictionary gives the powers in one product. Here they give $VL/\nu = Re$ and $V^2/(Lg) = Fr^2$. The solver clears fractions to keep exponents integral, so it returns $Fr^2$ instead of $Fr$.
+
+`dimensional_matrix(quantities)` returns seven SI dimension rows and one column per quantity. For $n$ quantities and matrix rank $r$, exact row reduction gives $n-r$ independent groups. Input order can change the basis.
+
+Run the tests with `python3 -m unittest discover`.
+
 ## How fast should a model ship go?
 
 For a 1:100 model in the same water under the same gravity, the answer depends on which effects you want to reproduce.
@@ -48,7 +66,6 @@ At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/
 
 ## Roadmap
 
-- **Buckingham π** · Compute independent dimensionless groups from a dimensional matrix.
 - **Simpler groups** · Use integer optimization to favor fewer variables and smaller exponents. Recognize standard groups such as Reynolds, Froude, and Prandtl.
 - **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
 - **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
