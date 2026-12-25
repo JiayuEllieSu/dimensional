@@ -126,7 +126,13 @@ At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/
 
 ## Roadmap
 
-- **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
+- **ScaleCheck** · Check which similarity conditions a model can satisfy and find the closest match within experimental limits.
+- **Equation checking** · Flag terms with incompatible dimensions.
+- **Automatic nondimensionalization** · Explain the choice of scales, rewrite the equation, and identify groups like the Reynolds number.
+- **Data collapse** · Find dimensionless variables that bring several datasets onto one curve.
+- **Dominant balance** · Estimate which terms can be neglected in each regime.
+- **Physical law discovery** · Search for dimensionally consistent relationships that fit the data.
+- **LaTeX export** · Generate step-by-step derivations in LaTeX.
 
 [^white]: Frank M. White, [*Fluid Mechanics*](https://books.google.com/books?vid=ISBN9780072938449), 6th ed. (McGraw-Hill, 2008), ch. 5, “Dimensional Analysis and Similarity.” See the discussion of dimensionless groups and the limits of model testing.
 [^buckingham]: Edgar Buckingham, [“On Physically Similar Systems; Illustrations of the Use of Dimensional Equations”](https://doi.org/10.1103/PhysRev.4.345), *Physical Review* **4** (1914), 345–376.
