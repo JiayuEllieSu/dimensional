@@ -65,6 +65,37 @@ The first group is the Prandtl number $\nu/\alpha$ when $\alpha$ is thermal diff
 
 The solver minimizes the total number of nonzero exponents, then the sum of their absolute values for primitive integer groups. It checks minimal dependencies in increasing size and keeps independent ones. Input order breaks remaining ties. This exact search can be slow for many quantities, so the default still uses row reduction alone.
 
+## Recognizing groups
+
+Label each product in the ship example, keeping the power returned by the solver.
+
+```python
+from dimensional import recognize_group
+
+for group in buckingham_pi(quantities):
+    match = recognize_group(group, quantities)
+    if match:
+        print(match.name, match.symbol, match.power)
+# Reynolds Re 1
+# Froude Fr 2
+```
+
+The same function works with sparse bases. It recognizes exact powers and reciprocals of Reynolds (`V L / nu` or `rho V L / mu`), Froude (`V / sqrt(g L)`) and Prandtl (`nu / alpha`). Unknown products return `None`.
+
+Names supply physical meaning because dimensions alone cannot distinguish viscosity from thermal diffusivity. The matcher checks each dimension and assumes these conventions.
+
+| Physical role | Symbols |
+| --- | --- |
+| speed | V, v, U, u |
+| length | L, D |
+| gravity | g |
+| kinematic_viscosity | nu, ν |
+| thermal_diffusivity | alpha, α |
+| density | rho, ρ |
+| dynamic_viscosity | mu, μ |
+
+Use role names directly as keys or pass overrides such as `roles={"diameter": "length", "flow": "speed"}` to `recognize_group`. If a symbol means something else, override its role to avoid a misleading match.
+
 Run the tests with `python3 -m unittest discover`.
 
 ## How fast should a model ship go?
@@ -80,6 +111,5 @@ At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/
 
 ## Roadmap
 
-- **Group recognition** · Recognize standard groups such as Reynolds, Froude, and Prandtl.
 - **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
 - **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
