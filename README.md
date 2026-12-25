@@ -14,6 +14,14 @@ The Buckingham Pi theorem provides a systematic method for constructing dimensio
 
 This project investigates computational methods for systematically identifying simpler and more interpretable dimensionless representations of physical systems.
 
+## Planned Features
+
+- Find a basis of independent dimensionless groups with as few nonzero exponents as possible.
+- Use integer optimization to minimize the sum of the absolute values of the exponents.
+- Rank candidate groups by how easily they can be interpreted in the physical system under study.
+- Automatically derive scaling laws when dimensional constraints determine the exponents uniquely.
+- Recognize standard dimensionless numbers such as the Reynolds, Froude, and Prandtl numbers.
+
 ## Applications
 
 - Fluid mechanics and hydrodynamic similarity
