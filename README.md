@@ -22,6 +22,21 @@ This project investigates computational methods for systematically identifying s
 - Automatically derive scaling laws when dimensional constraints determine the exponents uniquely.
 - Recognize standard dimensionless numbers such as the Reynolds, Froude, and Prandtl numbers.
 
+### ScaleCheck
+
+ScaleCheck is a planned module for testing whether a scale model can reproduce the physical conditions of a full-size system. Given a scale ratio, fixed experimental conditions, and a set of dimensionless numbers to match, it will solve for the remaining parameters.
+
+For example, how fast should a 1:100 ship model move through the same water under the same gravity? Let $L$ be hull length, $V$ speed, $\nu$ kinematic viscosity, and $g$ gravitational acceleration.
+
+| Similarity condition | Required model speed |
+| --- | --- |
+| Match the Reynolds number $Re = VL/\nu$ | 100 times the full-size ship's speed |
+| Match the Froude number $Fr = V/\sqrt{gL}$ | 0.1 times the full-size ship's speed |
+
+No single speed satisfies both conditions. Matching the Froude number would leave the model's Reynolds number at just 1/1,000 of the full-size value.
+
+When exact similarity is impossible, ScaleCheck will identify the conflicting constraints, suggest which parameters to vary, and estimate the closest achievable match given the user's priorities and experimental limits.
+
 ## Applications
 
 - Fluid mechanics and hydrodynamic similarity
@@ -35,4 +50,13 @@ This project investigates computational methods for systematically identifying s
 
 ## Project Status
 
-This project is currently in the design and development stage. 
+The project is in early development.
+
+## Roadmap
+
+- [x] Implement basic dimensional arithmetic with rational exponents.
+- [ ] Construct dimensional matrices and compute Buckingham Pi groups.
+- [ ] Find sparse bases using integer optimization.
+- [ ] Recognize standard dimensionless numbers.
+- [ ] Solve scale-model similarity constraints with ScaleCheck.
+- [ ] Diagnose conflicts and optimize experimental designs under practical limits.
