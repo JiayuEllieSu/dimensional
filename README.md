@@ -96,6 +96,21 @@ Names supply physical meaning because dimensions alone cannot distinguish viscos
 
 Use role names directly as keys or pass overrides such as `roles={"diameter": "length", "flow": "speed"}` to `recognize_group`. If a symbol means something else, override its role to avoid a misleading match.
 
+## Scaling laws
+
+How does a pendulum's period depend on length and gravity? Using the dimensions from the quick start, solve for the powers of each input.
+
+```python
+from dimensional import scaling_law
+
+print(scaling_law(time, {"L": length, "g": g}))
+# {'L': Fraction(1, 2), 'g': Fraction(-1, 2)}
+```
+
+This gives $T = C\sqrt{L/g}$. For a fixed release angle, quadrupling the length doubles the period. Dimensional analysis leaves the dimensionless factor $C$ unknown.
+
+The solver returns exact fractions and omits zero powers. It raises `ValueError` if the inputs cannot produce the target dimension (length alone cannot give a period) or if the powers are underdetermined (two lengths can enter through an arbitrary ratio).
+
 Run the tests with `python3 -m unittest discover`.
 
 ## How fast should a model ship go?
@@ -111,7 +126,6 @@ At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/
 
 ## Roadmap
 
-- **Scaling laws** · Solve for exponents when dimensional constraints determine them uniquely.
 - **ScaleCheck** · Flag conflicting requirements like the ship example and find the closest match within experimental limits.
 
 [^white]: Frank M. White, [*Fluid Mechanics*](https://books.google.com/books?vid=ISBN9780072938449), 6th ed. (McGraw-Hill, 2008), ch. 5, “Dimensional Analysis and Similarity.” See the discussion of dimensionless groups and the limits of model testing.
