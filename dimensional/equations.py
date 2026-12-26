@@ -27,7 +27,12 @@ def _number(node, source):
     if isinstance(node, ast.Constant) and type(node.value) in (int, float):
         if isinstance(node.value, int):
             return Fraction(node.value)
-        return Fraction(ast.get_source_segment(source, node))
+        literal = ast.get_source_segment(source, node)
+        # Bound scientific notation before Fraction constructs a power of ten.
+        exponent = literal.lower().partition("e")[2]
+        if exponent and abs(int(exponent)) > 1000:
+            raise ValueError("Numeric exponent too large")
+        return Fraction(literal)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         value = _number(node.operand, source)
         return -value if isinstance(node.op, ast.USub) else value
@@ -39,10 +44,56 @@ def _number(node, source):
     raise ValueError("Expected a numeric constant or a rational exponent")
 
 
-def check_equation(equation: str, quantities: Mapping[str, Dimension]) -> EquationResult:
-    """Check sums, differences and equality. Invalid syntax or names raise ValueError."""
+def _derivative(node):
+    """D(field, x, 2, t) means two x derivatives and one t derivative."""
+    if node.keywords or len(node.args) < 2:
+        raise ValueError("Use D(field, coordinate[, order], ...)")
+    arg = node.args[0]
+    if isinstance(arg, ast.Name):
+        field, axes = arg, []
+    elif (isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name)
+          and arg.func.id == "D"):
+        field, axes = _derivative(arg)
+    else:
+        raise ValueError("Derivative requires a field or another derivative")
+    i = 1
+    while i < len(node.args):
+        axis = node.args[i]
+        if not isinstance(axis, ast.Name):
+            raise ValueError("Expected a derivative coordinate")
+        i += 1
+        order = 1
+        if i < len(node.args) and isinstance(node.args[i], ast.Constant):
+            order = node.args[i].value
+            if type(order) is not int or order < 1:
+                raise ValueError("Derivative order must be a positive integer")
+            i += 1
+        axes.append((axis.id, order))
+    return field, axes
+
+
+def _parse(equation):
     if equation.count("=") != 1:
         raise ValueError("Expected one equality written with '='")
+    for source in equation.split("="):
+        source = source.strip()
+        if "#" in source:
+            raise ValueError("Comments are not allowed in equations")
+        try:
+            node = ast.parse(source, mode="eval").body
+        except (SyntaxError, RecursionError):
+            raise ValueError(f"Invalid equation side: {source!r}") from None
+        pending = [(node, 1)]
+        while pending:
+            current, depth = pending.pop()
+            if depth > 100:
+                raise ValueError("Expression too deeply nested")
+            pending.extend((child, depth + 1) for child in ast.iter_child_nodes(current))
+        yield source, node
+
+
+def check_equation(equation: str, quantities: Mapping[str, Dimension]) -> EquationResult:
+    """Check sums, differences and equality. Invalid syntax or names raise ValueError."""
     errors = []
 
     def compare(left, right):
@@ -85,6 +136,17 @@ def check_equation(equation: str, quantities: Mapping[str, Dimension]) -> Equati
                     raise ValueError("Division by zero")
                 return (left[0] / right[0], label) if left else None
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "D"):
+            field, axes = _derivative(node)
+            dim = infer(field)[0]
+            for axis, order in axes:
+                if axis not in quantities:
+                    raise ValueError(f"Unknown quantity: {axis}")
+                if not isinstance(quantities[axis], Dimension):
+                    raise TypeError(f"Expected a Dimension for {axis!r}")
+                dim = dim / quantities[axis]**order
+            return dim, label
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                 and len(node.args) == 1 and not node.keywords):
             name = node.func.id
             arg = infer(node.args[0])
@@ -98,14 +160,7 @@ def check_equation(equation: str, quantities: Mapping[str, Dimension]) -> Equati
         raise ValueError(f"Unsupported expression: {label}")
 
     sides = []
-    for source in equation.split("="):
-        source = source.strip()
-        if "#" in source:
-            raise ValueError("Comments are not allowed in equations")
-        try:
-            tree = ast.parse(source, mode="eval")
-        except SyntaxError:
-            raise ValueError(f"Invalid equation side: {source!r}") from None
-        sides.append(infer(tree.body))
+    for source, node in _parse(equation):
+        sides.append(infer(node))
     compare(*sides)
     return EquationResult(tuple(errors))

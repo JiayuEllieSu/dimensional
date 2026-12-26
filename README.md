@@ -165,11 +165,54 @@ The second term needs another factor of time to give a length. The checker can c
 
 Use one `=`, explicit multiplication, and `**` for powers such as `x**(1/3)`. Literal zero can balance any dimension. The checker supports `sqrt` and requires dimensionless arguments for `sin`, `cos`, `tan`, `exp` and `log`. Unknown names and unsupported syntax raise `ValueError`.
 
-Run the tests with `python3 -m unittest discover`.
+## Automatic nondimensionalization
+
+Choose length and speed scales for a momentum equation. The independent reference quantities `L`, `U` and `rho` give the advective time $L/U$ and pressure $\rho U^2$. Dividing through by $\rho U^2/L$ leaves the reciprocal Reynolds number on the viscous term.
+
+```python
+from dimensional import Dimension, nondimensionalize
+
+M, L, T = Dimension(M=1), Dimension(L=1), Dimension(T=1)
+flow = dict(x=L, t=T, u=L/T, p=M/L/T**2, rho=M/L**3, mu=M/L/T)
+r = nondimensionalize(
+    "rho*(D(u,t) + u*D(u,x)) = -D(p,x) + mu*D(u,x,2)",
+    flow, scales={"x": "L", "u": "U"}, using=["rho"],
+)
+print(r.equation)
+# D(u_nd, t_nd) + u_nd * D(u_nd, x_nd) = -D(p_nd, x_nd) + 1 / Re * D(u_nd, x_nd, 2)
+assert r.matches["1/Re"].power == -1
+assert r.scales["t"] == "L/U"
+print(r.groups)  # {'Re': 'U*L*rho/mu'}
+```
+
+For a damped oscillator, choose mass and stiffness to set the time scale. The displacement amplitude remains free.
+
+```python
+spring = dict(x=L, t=T, m=M, c=M/T, k=M/T**2)
+osc = nondimensionalize("m*D(x,t,2) + c*D(x,t) + k*x = 0", spring, using=["m", "k"])
+print(osc.equation)  # D(x_nd, t_nd, 2) + Pi1 * D(x_nd, t_nd) + x_nd = 0
+assert "x_ref" in osc.free_scales
+print(osc.groups)  # {'Pi1': 'c/(m**(1/2)*k**(1/2))'}
+```
+
+- Pass a list of equations to share scales across a system. Both `check_equation` and `nondimensionalize` accept `D(u,x,2,y)` or `D(D(u,x,2),y)` for the mixed derivative. Its multiplier is $S_u/(S_x^2 S_y)$. Differentiate named fields in independent coordinates only.
+- Anchor keys, fields and coordinates are variables. List any others in `variables`, e.g. `nondimensionalize("x=v*t", dict(x=L, v=L/T, t=T), scales={"x":"L", "v":"U"}, variables=["t"])`. Remaining symbols are positive constant parameters. Only constant multiplicative scales are supported.
+- A new bare anchor symbol inherits its variable's dimension. Compound anchors like `"L/U"` use declared constants or other bare anchors. The solver takes independent symbols from anchors first, then parameters in input order. Set `using` to prioritize or restrict those parameters. Order selects one valid convention.
+- Inspect `basis`, `free_scales` (missing references) and `scale_freedom` (independent dimensionless products of candidate references). These products can multiply inferred scales without changing dimensions. Use explicit anchors to choose a physical balance.
+- `substitutions` gives each variable in terms of its `_nd` counterpart. Multiply each side of `equations[i]` by `normalizations[i]` to recover its dimensional value. The factor comes from the first term, skipping literal zero. `groups` defines coefficient symbols and `matches` records recognized powers. Pass `roles` to override symbol conventions.
+
+Run the tests with `python3 -m unittest discover`. For a larger numerical check, compare both sides before and after substitution at seeded random values, including derivatives. The error divides the absolute difference by the larger magnitude or 1, whichever is greater.
+
+```python
+from tests.test_nondimensional import substitution_errors
+
+errors = list(substitution_errors(samples=1000))
+assert len(errors) == 14000 and max(errors) < 1e-11
+print(max(errors))
+```
 
 ## Roadmap
 
-- **Automatic nondimensionalization** · Explain the choice of scales, rewrite the equation, and identify groups like the Reynolds number.
 - **Data collapse** · Find dimensionless variables that bring several datasets onto one curve.
 - **Dominant balance** · Estimate which terms can be neglected in each regime.
 - **Physical law discovery** · Search for dimensionally consistent relationships that fit the data.
