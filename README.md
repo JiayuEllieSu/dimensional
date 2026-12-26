@@ -211,9 +211,32 @@ assert len(errors) == 14000 and max(errors) < 1e-11
 print(max(errors))
 ```
 
+## Data collapse
+
+Compare distance measurements from two runs with different reference speeds and lengths.
+
+```python
+from dimensional import Dimension, data_collapse
+
+L, T = Dimension(L=1), Dimension(T=1)
+runs = [
+    [dict(t=t, d=2*t, speed=2, length=4) for t in (0, 1, 2)],
+    [dict(t=t, d=3*t, speed=3, length=3) for t in (0, 0.5, 1)],
+]
+result = data_collapse(runs, dict(t=T, d=L, speed=L/T, length=L),
+                       x="t", y="d", scales=["speed", "length"])
+print(result.rmse)  # 0.0
+```
+
+Choose positive reference quantities whose dimensions uniquely determine both scales.
+Here the axes are `t*speed/length` and `d/length`. Inspect `x_group` and `y_group`
+for the exponents and `curves` for sorted points. Each run needs at least two
+distinct scaled x values with no duplicates. The score compares every pair of
+curves by linear interpolation at pooled sample locations within their shared
+interval. Lower RMSE means closer agreement for the chosen axes.
+
 ## Roadmap
 
-- **Data collapse** · Find dimensionless variables that bring several datasets onto one curve.
 - **Dominant balance** · Estimate which terms can be neglected in each regime.
 - **Physical law discovery** · Search for dimensionally consistent relationships that fit the data.
 - **LaTeX export** · Generate step-by-step derivations in LaTeX.
