@@ -111,8 +111,6 @@ This gives $T = C\sqrt{L/g}$. For a fixed release angle, quadrupling the length 
 
 The solver returns exact fractions and omits zero powers. It raises `ValueError` if the inputs cannot produce the target dimension (length alone cannot give a period) or if the powers are underdetermined (two lengths can enter through an arbitrary ratio).
 
-Run the tests with `python3 -m unittest discover`.
-
 ## ScaleCheck
 
 For a 1:100 model in the same water under the same gravity, the answer depends on which effects you want to reproduce.
@@ -148,9 +146,29 @@ Supply positive ratios for every variable. Omit `adjust` to check a fixed design
 
 The solver minimizes the largest absolute log ratio across the supplied products. Choose the powers you want to compare. For example, using $Fr^2$ directly from Buckingham π gives Froude twice the weight of $Fr$ in this calculation. The solver assumes the supplied groups are dimensionless.
 
+## Equation checking
+
+Check each term in the constant-acceleration equation using the quick start dimensions.
+
+```python
+from dimensional import check_equation
+
+motion = {"x": length, "v": speed, "t": time, "a": g}
+print(check_equation("x = v*t + 0.5*a*t**2", motion).valid)  # True
+
+result = check_equation("x = v*t + a*t", motion)
+print(result.errors[0])
+# v*t [L] and a*t [L T^-1] have different dimensions
+```
+
+The second term needs another factor of time to give a length. The checker can catch that missing power, but it cannot determine the coefficient 0.5.
+
+Use one `=`, explicit multiplication, and `**` for powers such as `x**(1/3)`. Literal zero can balance any dimension. The checker supports `sqrt` and requires dimensionless arguments for `sin`, `cos`, `tan`, `exp` and `log`. Unknown names and unsupported syntax raise `ValueError`.
+
+Run the tests with `python3 -m unittest discover`.
+
 ## Roadmap
 
-- **Equation checking** · Flag terms with incompatible dimensions.
 - **Automatic nondimensionalization** · Explain the choice of scales, rewrite the equation, and identify groups like the Reynolds number.
 - **Data collapse** · Find dimensionless variables that bring several datasets onto one curve.
 - **Dominant balance** · Estimate which terms can be neglected in each regime.
