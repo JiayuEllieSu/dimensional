@@ -113,7 +113,7 @@ The solver returns exact fractions and omits zero powers. It raises `ValueError`
 
 Run the tests with `python3 -m unittest discover`.
 
-## How fast should a model ship go?
+## ScaleCheck
 
 For a 1:100 model in the same water under the same gravity, the answer depends on which effects you want to reproduce.
 
@@ -124,9 +124,32 @@ For a 1:100 model in the same water under the same gravity, the answer depends o
 
 At the Froude-matched speed, the model’s Reynolds number is only $0.1/100 = 1/1000$ of the ship’s. Speed alone can’t match both.[^white]
 
+Use `scale_check` with model-to-prototype ratios. Here the model can run at up to the full ship's speed.
+
+```python
+from dimensional import scale_check
+
+groups = {
+    "Re": {"V": 1, "L": 1, "nu": -1},
+    "Fr": {"V": 1, "L": -0.5, "g": -0.5},
+}
+fixed = {"L": 0.01, "nu": 1, "g": 1}
+fit = scale_check(groups, fixed, adjust={"V": (0.01, 1)})
+print(fit.individual)  # {'Re': False, 'Fr': True}
+print(fit.matched)     # False
+print(fit.scales["V"])  # 1
+print({k: round(v, 4) for k, v in fit.ratios.items()})
+# {'Re': 0.01, 'Fr': 10.0}
+```
+
+The best compromise here still misses Reynolds by a factor of 100. Even if you raise the speed limit to 200, each target becomes reachable separately but they remain incompatible together.
+
+Supply positive ratios for every variable. Omit `adjust` to check a fixed design or give bounds for one variable. A group matches if its ratio lies between $1/(1+t)$ and $1+t$, where `tolerance` defaults to $10^{-9}$. Use `tolerance=0.05` to allow a factor of 1.05.
+
+The solver minimizes the largest absolute log ratio across the supplied products. Choose the powers you want to compare. For example, using $Fr^2$ directly from Buckingham π gives Froude twice the weight of $Fr$ in this calculation. The solver assumes the supplied groups are dimensionless.
+
 ## Roadmap
 
-- **ScaleCheck** · Check which similarity conditions a model can satisfy and find the closest match within experimental limits.
 - **Equation checking** · Flag terms with incompatible dimensions.
 - **Automatic nondimensionalization** · Explain the choice of scales, rewrite the equation, and identify groups like the Reynolds number.
 - **Data collapse** · Find dimensionless variables that bring several datasets onto one curve.
