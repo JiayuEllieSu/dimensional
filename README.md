@@ -7,7 +7,7 @@ A Python toolkit for dimensional analysis. [`Dimension`](dimensional/dimensions.
 Clone the repo and start Python in its root directory. No dependencies beyond the standard library.
 
 ```sh
-git clone https://github.com/JiayuEllieSu/dimensional.git
+git clone https://github.com/superposedly/dimensional.git
 cd dimensional
 python3
 ```
